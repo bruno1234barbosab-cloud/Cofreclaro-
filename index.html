@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CofreClaro • O seu dinheiro na sua conta</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            graphite: '#090D0B',
+            cardDark: '#121815',
+            emeraldMain: 'var(--accent, #10D982)',
+            emeraldBright: 'var(--accent-bright, #17E88E)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #10D982;
+      --accent-bright: #17E88E;
+      --accent-glow: rgba(16, 217, 130, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #090D0B;
+      color: #F3F7F5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .fintech-card {
+      width: 100%;
+      min-width: 0;
+      background: linear-gradient(180deg, #131A16 0%, #0F1411 100%);
+      border: 1px solid #202B25;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.85);
+    }
+
+    .fintech-card-emerald {
+      width: 100%;
+      min-width: 0;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, #101713 55%, #0D120F 100%);
+      border: 1px solid color-mix(in srgb, var(--accent-bright) 42%, transparent);
+      border-radius: 22px;
+      box-shadow: 0 14px 34px -16px var(--accent-glow);
+    }
+
+    input[type="range"].cc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1F2B24;
+      outline: none;
+    }
+
+    input[type="range"].cc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    input[type="range"].cc-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* Barra inferior fixa de 4 colunas iguais sem quebras */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+      align-items: center;
+    }
+
+    .bottom-nav button {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: paneFade 0.2s ease-out;
+    }
+
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="mx-auto flex min-h-screen w-full max-w-[440px] flex-col pb-24">
+
+    <!-- 1) Cabeçalho compacto sem cortes -->
+    <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#1A231E] bg-[#090D0B]/95 px-3.5 py-3 backdrop-blur-md">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emeraldMain/40 bg-gradient-to-br from-emeraldMain/25 to-[#0D1A13] shadow-[0_0_18px_var(--accent-glow)]">
+          <svg class="h-5 w-5 text-emeraldBright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 9V7M12 17v-2M9 12H7M17 12h-2" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hdr-brand-title" class="truncate text-[15px] font-bold leading-tight tracking-tight text-white">CofreClaro</h1>
+          <p id="hdr-subtitle" class="truncate text-[11px] font-medium text-emeraldBright">O seu dinheiro na sua conta</p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <div class="flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-300">
+          <span>⚡</span>
+          <span id="hdr-streak">0</span>
+        </div>
+        <div class="rounded-full border border-emeraldMain/35 bg-emeraldMain/10 px-2.5 py-1 text-xs font-bold text-emeraldBright">
+          Nv. <span id="hdr-level">1</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 pt-4">
+
+      <!-- ===================================================== -->
+      <!-- ABA INÍCIO                                            -->
+      <!-- ===================================================== -->
+      <section id="pane-inicio" class="tab-pane active space-y-3.5">
+
+        <!-- 2) Diagnóstico do mês ao vivo e barra de alocação -->
+        <div class="fintech-card-emerald p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldBright">Diagnóstico do mês</span>
+            <span id="diag-status-badge" class="rounded-full border border-emeraldMain/40 bg-black/40 px-2.5 py-0.5 text-[11px] font-bold text-emeraldBright">Sobra livre</span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <p class="text-[11px] text-slate-300">Sobra estimada</p>
+              <p id="diag-free-cash" class="truncate text-2xl font-extrabold text-white">R$ 0,00</p>
+            </div>
+            <div class="min-w-0 text-right">
+              <p class="text-[11px] text-slate-300">Comprometimento</p>
+              <p id="diag-burden" class="text-2xl font-extrabold text-emeraldBright">0%</p>
+            </div>
+          </div>
+
+          <p id="diag-summary-text" class="mt-2.5 text-xs leading-relaxed text-slate-200">
+            Preencha seus números abaixo para ver o plano ideal entre dívidas, gastos fixos e caixinha.
+          </p>
+
+          <div class="mt-4">
+            <div class="mb-1.5 flex items-center justify-between text-[11px] text-slate-300">
+              <span>Fixos <strong id="bar-fixed-pct" class="text-white">0%</strong></span>
+              <span>Dívidas <strong id="bar-debt-pct" class="text-amber-300">0%</strong></span>
+              <span>Meta <strong id="bar-goal-pct" class="text-emeraldBright">0%</strong></span>
+            </div>
+            <div class="flex h-2.5 w-full overflow-hidden rounded-full bg-black/50">
+              <div id="bar-fixed" class="h-full bg-slate-400 transition-all duration-300" style="width: 0%"></div>
+              <div id="bar-debt" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+              <div id="bar-goal" class="h-full bg-emeraldMain transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3) Retrato financeiro -->
+        <div class="fintech-card space-y-3 p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-white">Seu retrato financeiro</h2>
+              <p class="text-[11px] text-slate-400">Salva automaticamente e alimenta o Plano de Quitação e a IA.</p>
+            </div>
+            <span id="home-total-saved-pill" class="shrink-0 rounded-full border border-emeraldMain/30 bg-emeraldMain/10 px-2.5 py-1 text-[11px] font-bold text-emeraldBright">Guardado: R$ 0</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="snap-income" class="mb-1 block text-[11px] font-semibold text-slate-400">Renda mensal (R$)</label>
+              <input id="snap-income" type="number" min="0" step="50" oninput="updateSnapshotFromInputs()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-emeraldMain" />
+            </div>
+            <div class="min-w-0">
+              <label for="snap-fixed" class="mb-1 block text-[11px] font-semibold text-slate-400">Gastos fixos (R$)</label>
+              <input id="snap-fixed" type="number" min="0" step="50" oninput="updateSnapshotFromInputs()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-emeraldMain" />
+            </div>
+            <div class="min-w-0">
+              <label for="snap-debt" class="mb-1 block text-[11px] font-semibold text-slate-400">Dívidas / cartão (R$)</label>
+              <input id="snap-debt" type="number" min="0" step="50" oninput="updateSnapshotFromInputs()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-emeraldMain" />
+            </div>
+            <div class="min-w-0">
+              <label for="snap-weekly" class="mb-1 block text-[11px] font-semibold text-slate-400">Meta semanal (R$)</label>
+              <input id="snap-weekly" type="number" min="5" step="5" oninput="updateSnapshotFromInputs()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-emeraldMain" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4) Plano de Quitação automático logo após o retrato financeiro -->
+        <div id="payoff-plan-card" class="fintech-card space-y-3.5 p-5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emeraldBright">Plano de Quitação</span>
+              <h2 class="mt-0.5 text-sm font-bold text-white">Quanto guardar/aportar para quitar</h2>
+            </div>
+            <span id="payoff-fit-badge" class="shrink-0 rounded-full border border-emeraldMain/40 bg-emeraldMain/10 px-2.5 py-0.5 text-[10px] font-bold text-emeraldBright">Cabe na sobra</span>
+          </div>
+
+          <!-- Seletor de prazo: 3, 6, 12 ou 24 meses -->
+          <div class="grid grid-cols-4 gap-1.5" id="payoff-term-selector">
+            <button type="button" data-months="3" onclick="setPayoffMonths(3)" class="payoff-term-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-bold text-slate-300 transition">3 meses</button>
+            <button type="button" data-months="6" onclick="setPayoffMonths(6)" class="payoff-term-btn rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-emeraldBright transition">6 meses</button>
+            <button type="button" data-months="12" onclick="setPayoffMonths(12)" class="payoff-term-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-bold text-slate-300 transition">12 meses</button>
+            <button type="button" data-months="24" onclick="setPayoffMonths(24)" class="payoff-term-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-bold text-slate-300 transition">24 meses</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl border border-[#223028] bg-[#0B100D] p-3.5">
+              <p class="text-[11px] text-slate-400">Aporte mensal</p>
+              <p id="payoff-monthly" class="mt-1 text-xl font-extrabold text-white">R$ 0,00</p>
+            </div>
+            <div class="rounded-2xl border border-emeraldMain/35 bg-emeraldMain/10 p-3.5">
+              <p class="text-[11px] text-emeraldBright/90">Aporte semanal</p>
+              <p id="payoff-weekly" class="mt-1 text-xl font-extrabold text-emeraldBright">R$ 0,00</p>
+            </div>
+          </div>
+
+          <p id="payoff-comparison-text" class="text-xs leading-relaxed text-slate-300"></p>
+
+          <!-- Alerta matemático: juros de cartão vs. rendimento de aplicação -->
+          <div class="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-100">
+            <strong class="font-bold text-amber-300">Atenção (juros vs. aplicação):</strong> juros de cartão/rotativo costumam ser muito maiores que o rendimento de qualquer caixinha ou CDI. Na prática, o melhor "investimento" quase sempre é negociar e amortizar a dívida — guardar em aplicação só faz sentido para acordo à vista com desconto real.
+          </div>
+
+          <button type="button" onclick="applyPayoffToWeeklyGoal()" class="w-full rounded-2xl bg-emeraldMain py-3 text-xs font-extrabold text-[#06120B] transition hover:bg-emeraldBright active:scale-[0.98]">
+            Usar na meta semanal
+          </button>
+        </div>
+
+        <!-- 5) Ação da Semana em largura total com input + botão '+ Add' sem sobreposição -->
+        <div class="fintech-card space-y-2.5 p-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Ação da Semana</h3>
+            <span id="weekly-actions-progress" class="text-xs font-bold text-emeraldBright">0/3</span>
+          </div>
+          <div id="weekly-actions-list" class="space-y-2"></div>
+          <form onsubmit="addCustomAction(event)" class="flex w-full min-w-0 items-center gap-2 pt-1">
+            <input
+              id="custom-action-input"
+              type="text"
+              placeholder="Adicionar sua própria ação..."
+              class="min-w-0 flex-1 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-emeraldMain"
+            />
+            <button type="submit" class="shrink-0 whitespace-nowrap rounded-xl border border-emeraldMain/45 bg-emeraldMain/15 px-3.5 py-2.5 text-xs font-bold text-emeraldBright active:scale-95">
+              + Add
+            </button>
+          </form>
+        </div>
+
+        <!-- Botões 'Copiar resumo' / 'Resetar dados' em 2 colunas -->
+        <div class="grid w-full grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyWhatsAppSummary()" class="min-w-0 rounded-2xl border border-emeraldMain/45 bg-emeraldMain/15 px-3 py-3 text-center text-xs font-extrabold leading-snug text-emeraldBright transition active:scale-95">
+            Copiar resumo
+          </button>
+          <button type="button" onclick="resetAllData()" class="min-w-0 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-3 py-3 text-center text-xs font-bold leading-snug text-rose-300 transition active:scale-95">
+            Resetar dados
+          </button>
+        </div>
+
+        <!-- 6) Personalização do utilizador -->
+        <div class="fintech-card space-y-3 p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-white">Personalizar do seu jeito</h2>
+              <p class="text-[11px] text-slate-400">A IA adapta o apoio ao seu foco e tom.</p>
+            </div>
+            <span id="profile-focus-pill" class="shrink-0 rounded-full border border-emeraldMain/35 bg-emeraldMain/10 px-2.5 py-1 text-[10px] font-bold text-emeraldBright">Sair das dívidas</span>
+          </div>
+
+          <div class="min-w-0">
+            <label for="pref-nickname" class="mb-1 block text-[11px] font-semibold text-slate-400">Seu nome ou apelido</label>
+            <input
+              id="pref-nickname"
+              type="text"
+              maxlength="24"
+              placeholder="Ex.: Júlia, Rafael..."
+              oninput="updatePreferencesFromUI()"
+              class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3 py-2.5 text-sm font-semibold text-white placeholder-slate-500 outline-none focus:border-emeraldMain"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="pref-focus" class="mb-1 block text-[11px] font-semibold text-slate-400">Foco da IA</label>
+              <select id="pref-focus" onchange="updatePreferencesFromUI()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-2.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-emeraldMain">
+                <option value="Sair das dívidas">Sair das dívidas</option>
+                <option value="Reserva de emergência">Reserva de emergência</option>
+                <option value="Controle de gastos">Controle de gastos</option>
+                <option value="Renda extra">Renda extra</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label for="pref-tone" class="mb-1 block text-[11px] font-semibold text-slate-400">Tom da IA</label>
+              <select id="pref-tone" onchange="updatePreferencesFromUI()" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-2.5 py-2.5 text-xs font-semibold text-white outline-none focus:border-emeraldMain">
+                <option value="Direto e firme">Direto e firme</option>
+                <option value="Acolhedor e calmo">Acolhedor e calmo</option>
+                <option value="Curto no WhatsApp">Curto no WhatsApp</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <p class="mb-1.5 text-[11px] font-semibold text-slate-400">Destaque visual (padrão Esmeralda)</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-accent="emerald" onclick="setAccentTheme('emerald')" class="accent-btn flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-white">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10D982]"></span>Esmeralda
+              </button>
+              <button type="button" data-accent="cyan" onclick="setAccentTheme('cyan')" class="accent-btn flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#22D3EE]"></span>Ciano
+              </button>
+              <button type="button" data-accent="amber" onclick="setAccentTheme('amber')" class="accent-btn flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FBBF24]"></span>Âmbar
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 7) ABA IA — COACH CONTEXTUAL                          -->
+      <!-- ===================================================== -->
+      <section id="pane-ia" class="tab-pane space-y-3">
+        <div class="fintech-card p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-white">Coach CofreClaro IA</h2>
+              <p id="ia-context-subtitle" class="truncate text-[11px] text-slate-400">Lendo seu retrato financeiro salvo.</p>
+            </div>
+            <button type="button" onclick="clearChat()" class="shrink-0 rounded-xl border border-[#26342C] bg-[#161E1A] px-3 py-1.5 text-xs font-semibold text-slate-300 transition active:scale-95">
+              Limpar
+            </button>
+          </div>
+          <div id="ia-profile-banner" class="mt-2.5 flex flex-wrap gap-1.5 text-[10px] font-bold"></div>
+
+          <div class="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+            <button type="button" onclick="sendQuickPrompt('Montar plano anti-dívida')" class="shrink-0 rounded-full border border-emeraldMain/35 bg-emeraldMain/10 px-3 py-1.5 text-xs font-semibold text-emeraldBright">Montar plano anti-dívida</button>
+            <button type="button" onclick="sendQuickPrompt('Cortar gastos invisíveis')" class="shrink-0 rounded-full border border-[#26342C] bg-[#161E1A] px-3 py-1.5 text-xs font-semibold text-slate-200">Cortar gastos invisíveis</button>
+            <button type="button" onclick="sendQuickPrompt('Como dividir salário curto')" class="shrink-0 rounded-full border border-[#26342C] bg-[#161E1A] px-3 py-1.5 text-xs font-semibold text-slate-200">Como dividir salário curto</button>
+            <button type="button" onclick="sendQuickPrompt('Script para negociar cartão')" class="shrink-0 rounded-full border border-[#26342C] bg-[#161E1A] px-3 py-1.5 text-xs font-semibold text-slate-200">Script para negociar cartão</button>
+          </div>
+        </div>
+
+        <div class="fintech-card space-y-3 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emeraldBright">Avalanche vs. Bola de Neve</h3>
+              <p class="text-[11px] text-slate-400">Escolha qual dívida atacar primeiro.</p>
+            </div>
+            <div class="flex shrink-0 rounded-xl border border-[#26352D] bg-[#0B100D] p-0.5 text-[11px] font-bold">
+              <button type="button" id="btn-avalanche" onclick="setDebtMethod('avalanche')" class="rounded-lg bg-emeraldMain px-2.5 py-1 text-[#06120B]">Avalanche</button>
+              <button type="button" id="btn-snowball" onclick="setDebtMethod('snowball')" class="rounded-lg px-2.5 py-1 text-slate-300">Bola de Neve</button>
+            </div>
+          </div>
+
+          <div id="debt-strategy-list" class="space-y-1.5"></div>
+          <p id="debt-strategy-tip" class="text-[11px] text-slate-300"></p>
+        </div>
+
+        <div id="chat-messages" class="fintech-card flex h-[38vh] flex-col gap-2.5 overflow-y-auto p-4"></div>
+
+        <form onsubmit="handleChatSubmit(event)" class="flex w-full min-w-0 gap-2">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Pergunte sobre dívida, cartão, meta..."
+            autocomplete="off"
+            class="min-w-0 flex-1 rounded-2xl border border-[#26352D] bg-[#121815] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-emeraldMain"
+          />
+          <button type="submit" class="shrink-0 rounded-2xl bg-emeraldMain px-4 py-3 text-sm font-extrabold text-[#06120B] transition active:scale-95">
+            Enviar
+          </button>
+        </form>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 8) ABA DESAFIOS — CHECK-IN & RECOMPENSAS DIGITAIS     -->
+      <!-- ===================================================== -->
+      <section id="pane-desafios" class="tab-pane space-y-3.5">
+
+        <div class="fintech-card space-y-3.5 p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-white">Check-in semanal</h2>
+              <p class="text-xs text-slate-400">O dinheiro fica na sua conta. Sem custódia nem Pix.</p>
+            </div>
+            <button type="button" onclick="openPerksModal()" class="shrink-0 rounded-xl border border-emeraldMain/45 bg-emeraldMain/15 px-3 py-2 text-xs font-extrabold text-emeraldBright transition active:scale-95">
+              Resgate
+            </button>
+          </div>
+
+          <div>
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Banco ou caixinha</p>
+            <div class="grid grid-cols-3 gap-2" id="bank-selector">
+              <button type="button" onclick="selectBank(this, 'Nubank')" class="bank-btn rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-emeraldBright">Nubank</button>
+              <button type="button" onclick="selectBank(this, 'Inter')" class="bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">Inter</button>
+              <button type="button" onclick="selectBank(this, 'Mercado Pago')" class="bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">Mercado Pago</button>
+              <button type="button" onclick="selectBank(this, 'Itaú')" class="bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">Itaú</button>
+              <button type="button" onclick="selectBank(this, 'Caixa')" class="bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">Caixa</button>
+              <button type="button" onclick="selectBank(this, 'Outro')" class="bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300">Outro</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="checkin-amount" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Valor guardado (R$)</label>
+              <input id="checkin-amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="Ex.: 50" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3.5 py-3 text-sm font-bold text-white placeholder-slate-500 outline-none focus:border-emeraldMain" />
+            </div>
+            <div class="min-w-0">
+              <label for="checkin-note" class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Prova / anotação</label>
+              <input id="checkin-note" type="text" placeholder="Ex.: Cortei 2 deliveries" class="w-full min-w-0 rounded-xl border border-[#26352D] bg-[#0B100D] px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-emeraldMain" />
+            </div>
+          </div>
+
+          <button type="button" onclick="submitCheckin()" class="w-full rounded-2xl bg-emeraldMain py-3.5 text-sm font-extrabold text-[#06120B] transition hover:bg-emeraldBright active:scale-[0.98]">
+            Registrar check-in (+100 XP &amp; ⚡ +1)
+          </button>
+        </div>
+
+        <div class="fintech-card p-4">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Histórico recente</h3>
+            <span id="challenges-xp-label" class="text-xs font-bold text-emeraldBright">0 XP</span>
+          </div>
+          <div id="checkin-history" class="space-y-2"></div>
+        </div>
+
+        <div class="fintech-card p-4">
+          <h3 class="mb-3 text-sm font-bold text-white">Medalhas de consistência</h3>
+          <div id="badges-list" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 9) ABA CALCULAR — SIMULADOR 100% CDI                  -->
+      <!-- ===================================================== -->
+      <section id="pane-calcular" class="tab-pane space-y-3.5">
+
+        <div class="fintech-card p-5">
+          <div class="mb-4 flex items-baseline justify-between">
+            <label for="sim-slider" class="text-sm font-medium text-slate-300">Quanto guarda por semana?</label>
+            <span id="sim-weekly-display" class="text-2xl font-extrabold tracking-tight text-emeraldBright">R$ 100</span>
+          </div>
+
+          <input id="sim-slider" type="range" min="5" max="500" step="5" value="100" oninput="updateSimulator()" class="cc-slider" />
+
+          <div class="mt-2.5 flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span>R$ 5/sem</span>
+            <span>R$ 250/sem</span>
+            <span>R$ 500/sem</span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-4 gap-2">
+            <button type="button" onclick="setSimPreset(15)" data-preset="15" class="sim-preset rounded-xl border border-[#24312A] bg-[#161E1A] py-2.5 text-xs font-bold text-slate-200 transition active:scale-95">R$ 15</button>
+            <button type="button" onclick="setSimPreset(35)" data-preset="35" class="sim-preset rounded-xl border border-[#24312A] bg-[#161E1A] py-2.5 text-xs font-bold text-slate-200 transition active:scale-95">R$ 35</button>
+            <button type="button" onclick="setSimPreset(50)" data-preset="50" class="sim-preset rounded-xl border border-[#24312A] bg-[#161E1A] py-2.5 text-xs font-bold text-slate-200 transition active:scale-95">R$ 50</button>
+            <button type="button" onclick="setSimPreset(100)" data-preset="100" class="sim-preset rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2.5 text-xs font-bold text-emeraldBright transition active:scale-95">R$ 100</button>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between rounded-2xl border border-[#202B25] bg-[#0D1310] px-4 py-3.5">
+            <div class="pr-3">
+              <p class="text-sm font-semibold text-white">Simular 100% do CDI</p>
+              <p class="text-[11px] text-slate-400">Estimativa simples (~10,5% ao ano)</p>
+            </div>
+            <label class="relative inline-flex shrink-0 cursor-pointer items-center">
+              <input id="sim-cdi-toggle" type="checkbox" checked onchange="updateSimulator()" class="peer sr-only" />
+              <div class="h-7 w-12 rounded-full bg-[#26332C] transition peer-checked:bg-emeraldMain after:absolute after:left-[3px] after:top-[3px] after:h-[22px] after:w-[22px] after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="fintech-card flex items-center justify-between px-5 py-4">
+          <div>
+            <p class="text-xs font-medium text-slate-400">Em 1 mês (4 semanas)</p>
+            <p id="proj-1m" class="mt-1 text-2xl font-extrabold tracking-tight text-white">R$ 401,15</p>
+          </div>
+          <span id="gain-1m" class="rounded-full border border-emeraldMain/30 bg-emeraldMain/10 px-3 py-1.5 text-xs font-bold text-emeraldBright">+R$ 1,15</span>
+        </div>
+
+        <div class="fintech-card flex items-center justify-between px-5 py-4">
+          <div>
+            <p class="text-xs font-medium text-slate-400">Em 6 meses (26 semanas)</p>
+            <p id="proj-6m" class="mt-1 text-2xl font-extrabold tracking-tight text-white">R$ 2.663,43</p>
+          </div>
+          <span id="gain-6m" class="rounded-full border border-emeraldMain/30 bg-emeraldMain/10 px-3 py-1.5 text-xs font-bold text-emeraldBright">+R$ 63,43</span>
+        </div>
+
+        <div class="fintech-card-emerald flex items-center justify-between px-5 py-4">
+          <div>
+            <p class="text-xs font-semibold text-emeraldBright/90">Em 1 ano (52 semanas)</p>
+            <p id="proj-1y" class="mt-1 text-[28px] font-extrabold leading-tight tracking-tight text-white">R$ 5.463,21</p>
+            <p class="mt-1.5 text-xs text-slate-300">Tudo guardado no seu nome, rendendo todo dia.</p>
+          </div>
+          <span id="gain-1y" class="shrink-0 rounded-2xl border border-emeraldMain/35 bg-[#0C1C14] px-3 py-2 text-right text-xs font-extrabold text-emeraldBright">+R$ 263,21</span>
+        </div>
+
+        <button type="button" onclick="useAsMonthlyGoal()" class="w-full rounded-2xl bg-emeraldMain py-4 text-[15px] font-extrabold text-[#06120B] shadow-[0_8px_28px_rgba(16,217,130,0.3)] transition hover:bg-emeraldBright active:scale-[0.98]">
+          Usar como minha meta mensal
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal Resgate de Conquista (sem custódia nem Pix) -->
+  <div id="perks-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center">
+    <div class="fintech-card w-full max-w-[420px] space-y-4 p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="rounded-full border border-emeraldMain/40 bg-emeraldMain/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emeraldBright">Sem Pix • Sem custódia</span>
+          <h3 class="mt-2 text-base font-extrabold text-white">Resgate de Conquista</h3>
+          <p class="text-xs text-slate-400">Seu dinheiro continua no seu banco. Use seu XP para liberar bônus digitais:</p>
+        </div>
+        <button type="button" onclick="closePerksModal()" class="rounded-xl border border-[#28362E] bg-[#161E1A] px-3 py-1.5 text-xs font-bold text-slate-300">Fechar</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="rounded-2xl border border-[#223028] bg-[#0D1310] p-3.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-white">Plano Extra da IA (Anti-Rotativo)</p>
+            <span class="text-[11px] font-bold text-emeraldBright">100 XP</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">Desbloqueia roteiro de negociação de fatura no chat.</p>
+          <button type="button" onclick="redeemPerk('plano_ia', 100, 'Plano Extra da IA ativado no chat!')" class="mt-2.5 w-full rounded-xl border border-emeraldMain/40 bg-emeraldMain/20 py-2 text-xs font-bold text-emeraldBright">Ativar no Coach IA</button>
+        </div>
+
+        <div class="rounded-2xl border border-[#223028] bg-[#0D1310] p-3.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-white">Diagnóstico de Fatura &amp; Corte</p>
+            <span class="text-[11px] font-bold text-emeraldBright">200 XP</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">Copia um resumo pronto para WhatsApp com suas metas e cortes.</p>
+          <button type="button" onclick="redeemPerk('diag_fatura', 200, 'Resumo copiado para o WhatsApp!')" class="mt-2.5 w-full rounded-xl border border-emeraldMain/40 bg-emeraldMain/20 py-2 text-xs font-bold text-emeraldBright">Copiar Diagnóstico</button>
+        </div>
+
+        <div class="rounded-2xl border border-[#223028] bg-[#0D1310] p-3.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-white">Guia de Renegociação (Avalanche)</p>
+            <span class="text-[11px] font-bold text-emeraldBright">250 XP</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-400">Prioriza suas dívidas por juros e envia o script na aba IA.</p>
+          <button type="button" onclick="redeemPerk('guia_reneg', 250, 'Guia enviado para a aba IA!')" class="mt-2.5 w-full rounded-xl border border-emeraldMain/40 bg-emeraldMain/20 py-2 text-xs font-bold text-emeraldBright">Abrir na IA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10) Barra inferior fixa de 4 colunas iguais sem quebras -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 border-t border-[#1C2621] bg-[#0B0F0D]/95 backdrop-blur-md">
+    <div class="bottom-nav mx-auto max-w-[440px]">
+      <button type="button" onclick="switchTab('inicio')" data-tab="inicio" class="nav-tab flex flex-col items-center justify-center gap-1 py-3 font-semibold text-emeraldBright transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" />
+        </svg>
+        <span class="text-[11px]">Início</span>
+      </button>
+
+      <button type="button" onclick="switchTab('ia')" data-tab="ia" class="nav-tab flex flex-col items-center justify-center gap-1 py-3 text-slate-400 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span class="text-[11px] font-medium">IA</span>
+      </button>
+
+      <button type="button" onclick="switchTab('desafios')" data-tab="desafios" class="nav-tab flex flex-col items-center justify-center gap-1 py-3 text-slate-400 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+        <span class="text-[11px] font-medium">Desafios</span>
+      </button>
+
+      <button type="button" onclick="switchTab('calcular')" data-tab="calcular" class="nav-tab flex flex-col items-center justify-center gap-1 py-3 text-slate-400 transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="10" x2="10" y2="10" />
+          <line x1="14" y1="10" x2="16" y2="10" />
+          <line x1="8" y1="14" x2="10" y2="14" />
+          <line x1="14" y1="14" x2="16" y2="14" />
+          <line x1="8" y1="18" x2="16" y2="18" />
+        </svg>
+        <span class="text-[11px] font-medium">Calcular</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast discreto -->
+  <div id="cc-toast" class="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-emeraldMain/50 bg-[#0F1B14]/95 px-4 py-2 text-xs font-bold text-emeraldBright opacity-0 shadow-xl transition-all duration-300"></div>
+
+  <script>
+    const STORAGE_KEY = 'cofreclaro_br_v5';
+
+    const ACCENT_PALETTES = {
+      emerald: { accent: '#10D982', bright: '#17E88E', glow: 'rgba(16, 217, 130, 0.25)' },
+      cyan:    { accent: '#22D3EE', bright: '#67E8F9', glow: 'rgba(34, 211, 238, 0.25)' },
+      amber:   { accent: '#F59E0B', bright: '#FBBF24', glow: 'rgba(245, 158, 11, 0.25)' }
+    };
+
+    const DEFAULT_WEEKLY_ACTIONS = [
+      { id: 'act1', label: 'Cortar 1 delivery ou compra por impulso hoje e jogar na caixinha.' },
+      { id: 'act2', label: 'Conferir a fatura do cartão e anotar o valor exato da maior taxa.' },
+      { id: 'act3', label: 'Fazer 1 check-in semanal no seu banco sem depender de sorteio.' }
+    ];
+
+    const BADGES = [
+      { id: 'b1', name: 'Primeiro Passo', req: '1 check-in', reward: 'Ativo', check: s => s.checkins.length >= 1 },
+      { id: 'b2', name: 'Ritmo Semanal', req: '3 check-ins', reward: 'Checklist Extra', check: s => s.checkins.length >= 3 },
+      { id: 'b3', name: 'Meta R$ 250', req: 'R$ 250 declarados', reward: 'Foco Pro', check: s => s.totalSaved >= 250 },
+      { id: 'b4', name: 'Reserva Ativa', req: 'R$ 1.000 declarados', reward: 'Guardião', check: s => s.totalSaved >= 1000 }
+    ];
+
+    const DEBTS_SAMPLE = [
+      { name: 'Cartão Rotativo', balance: 1850, rate: 14.5 },
+      { name: 'Parcelamento Loja', balance: 720, rate: 4.2 },
+      { name: 'Cheque Especial', balance: 450, rate: 8.9 }
+    ];
+
+    const DEFAULT_STATE = {
+      nickname: '',
+      focus: 'Sair das dívidas',
+      tone: 'Direto e firme',
+      accentTheme: 'emerald',
+      income: 2700,
+      fixedExpenses: 250,
+      debtTotal: 1000,
+      weeklyGoal: 300,
+      payoffMonths: 6,
+      totalSaved: 0,
+      monthlyGoal: 1200,
+      streak: 0,
+      xp: 0,
+      weeklySim: 100,
+      simulateCDI: true,
+      debtMethod: 'avalanche',
+      weeklyActions: structuredClone(DEFAULT_WEEKLY_ACTIONS),
+      actionsDone: [],
+      checkins: [],
+      redeemedPerks: [],
+      chat: [
+        {
+          role: 'ai',
+          text: 'Oi! Eu leio o seu retrato financeiro, seu Plano de Quitação, seu foco e seu tom aqui no CofreClaro. Escolha um atalho ou me diga qual aperto você quer resolver hoje.'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let selectedBank = 'Nubank';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          payoffMonths: [3, 6, 12, 24].includes(Number(parsed.payoffMonths)) ? Number(parsed.payoffMonths) : 6,
+          weeklyActions: Array.isArray(parsed.weeklyActions) && parsed.weeklyActions.length
+            ? parsed.weeklyActions
+            : structuredClone(DEFAULT_WEEKLY_ACTIONS)
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function setAccentTheme(themeKey) {
+      const palette = ACCENT_PALETTES[themeKey] || ACCENT_PALETTES.emerald;
+      state.accentTheme = themeKey;
+      document.documentElement.style.setProperty('--accent', palette.accent);
+      document.documentElement.style.setProperty('--accent-bright', palette.bright);
+      document.documentElement.style.setProperty('--accent-glow', palette.glow);
+
+      document.querySelectorAll('.accent-btn').forEach(btn => {
+        const active = btn.dataset.accent === themeKey;
+        btn.className = active
+          ? 'accent-btn flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-white'
+          : 'accent-btn flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300';
+      });
+      saveState();
+    }
+
+    function updatePreferencesFromUI() {
+      state.nickname = document.getElementById('pref-nickname').value.trim();
+      state.focus = document.getElementById('pref-focus').value;
+      state.tone = document.getElementById('pref-tone').value;
+      saveState();
+      renderHeader();
+      renderPreferencesUI();
+      renderIAHeader();
+    }
+
+    function renderPreferencesUI() {
+      document.getElementById('pref-nickname').value = state.nickname || '';
+      document.getElementById('pref-focus').value = state.focus || 'Sair das dívidas';
+      document.getElementById('pref-tone').value = state.tone || 'Direto e firme';
+      document.getElementById('profile-focus-pill').textContent = state.focus || 'Sair das dívidas';
+    }
+
+    function fmtCurrency(val) {
+      return 'R$ ' + Number(val || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function fmtIntegerCurrency(val) {
+      return 'R$ ' + Math.round(Number(val || 0)).toLocaleString('pt-BR');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('cc-toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window.__ccToastTimer);
+      window.__ccToastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`pane-${tab}`).classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-emeraldBright', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      if (tab === 'ia') {
+        renderIAHeader();
+        renderDebtStrategy();
+        scrollChatBottom();
+      }
+    }
+
+    function updateSnapshotFromInputs() {
+      state.income = Math.max(0, parseFloat(document.getElementById('snap-income').value) || 0);
+      state.fixedExpenses = Math.max(0, parseFloat(document.getElementById('snap-fixed').value) || 0);
+      state.debtTotal = Math.max(0, parseFloat(document.getElementById('snap-debt').value) || 0);
+      state.weeklyGoal = Math.max(5, parseFloat(document.getElementById('snap-weekly').value) || 5);
+      state.monthlyGoal = state.weeklyGoal * 4;
+      state.weeklySim = Math.min(500, Math.max(5, Math.round(state.weeklyGoal / 5) * 5));
+      saveState();
+      renderHome();
+      renderIAHeader();
+    }
+
+    function setPayoffMonths(months) {
+      state.payoffMonths = months;
+      saveState();
+      renderPayoffPlan();
+    }
+
+    function computePayoffMetrics() {
+      const months = state.payoffMonths || 6;
+      const debt = Math.max(0, state.debtTotal);
+      const monthlyNeeded = debt / months;
+      const weeklyNeeded = debt / (months * 4.33);
+      const grossMargin = Math.max(0, state.income - state.fixedExpenses);
+      const freeCash = state.income - state.fixedExpenses - (debt * 0.12) - (state.weeklyGoal * 4);
+      return { months, debt, monthlyNeeded, weeklyNeeded, grossMargin, freeCash };
+    }
+
+    function renderPayoffPlan() {
+      const { months, debt, monthlyNeeded, weeklyNeeded, grossMargin, freeCash } = computePayoffMetrics();
+
+      document.querySelectorAll('.payoff-term-btn').forEach(btn => {
+        const active = Number(btn.dataset.months) === months;
+        btn.className = active
+          ? 'payoff-term-btn rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-emeraldBright transition'
+          : 'payoff-term-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-bold text-slate-300 transition';
+      });
+
+      document.getElementById('payoff-monthly').textContent = fmtCurrency(monthlyNeeded);
+      document.getElementById('payoff-weekly').textContent = fmtCurrency(weeklyNeeded);
+
+      const badge = document.getElementById('payoff-fit-badge');
+      const compText = document.getElementById('payoff-comparison-text');
+
+      if (debt <= 0) {
+        badge.textContent = 'Sem dívida';
+        badge.className = 'shrink-0 rounded-full border border-emeraldMain/40 bg-emeraldMain/10 px-2.5 py-0.5 text-[10px] font-bold text-emeraldBright';
+        compText.textContent = 'Você não informou dívidas em aberto. Use a aba Calcular para acelerar sua reserva em 100% do CDI.';
+        return;
+      }
+
+      if (monthlyNeeded <= grossMargin) {
+        badge.textContent = 'Cabe na margem';
+        badge.className = 'shrink-0 rounded-full border border-emeraldMain/45 bg-emeraldMain/15 px-2.5 py-0.5 text-[10px] font-bold text-emeraldBright';
+        compText.textContent = `Para quitar ${fmtCurrency(debt)} em ${months} meses, você precisa de ${fmtCurrency(monthlyNeeded)}/mês (${fmtCurrency(weeklyNeeded)}/sem). Sua margem após fixos é ${fmtCurrency(grossMargin)} e a sobra estimada é ${fmtCurrency(freeCash)}.`;
+      } else {
+        badge.textContent = 'Prazo curto';
+        badge.className = 'shrink-0 rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200';
+        compText.textContent = `Para quitar ${fmtCurrency(debt)} em ${months} meses, o aporte de ${fmtCurrency(monthlyNeeded)}/mês supera sua margem atual de ${fmtCurrency(grossMargin)}. Teste 12 ou 24 meses ou negocie desconto.`;
+      }
+    }
+
+    function applyPayoffToWeeklyGoal() {
+      const { debt, weeklyNeeded } = computePayoffMetrics();
+      if (debt <= 0) {
+        showToast('Preencha um valor em Dívidas / cartão primeiro.');
+        return;
+      }
+      const roundedWeekly = Math.min(500, Math.max(5, Math.ceil(weeklyNeeded / 5) * 5));
+      state.weeklyGoal = roundedWeekly;
+      state.monthlyGoal = roundedWeekly * 4;
+      state.weeklySim = roundedWeekly;
+      saveState();
+      document.getElementById('sim-slider').value = roundedWeekly;
+      updateSimulator();
+      renderHome();
+      renderIAHeader();
+      showToast(`Meta semanal ajustada para ${fmtCurrency(roundedWeekly)}/sem.`);
+    }
+
+    function renderHome() {
+      document.getElementById('snap-income').value = state.income;
+      document.getElementById('snap-fixed').value = state.fixedExpenses;
+      document.getElementById('snap-debt').value = state.debtTotal;
+      document.getElementById('snap-weekly').value = state.weeklyGoal;
+      document.getElementById('home-total-saved-pill').textContent = `Guardado: ${fmtIntegerCurrency(state.totalSaved)}`;
+
+      const income = Math.max(1, state.income);
+      const monthlyGoal = state.weeklyGoal * 4;
+      const freeCash = state.income - state.fixedExpenses - (state.debtTotal * 0.12) - monthlyGoal;
+      const burden = Math.min(100, Math.round(((state.fixedExpenses + state.debtTotal * 0.12) / income) * 100));
+
+      const fixedPct = Math.min(100, Math.round((state.fixedExpenses / income) * 100));
+      const debtPct = Math.min(100 - fixedPct, Math.round(((state.debtTotal * 0.12) / income) * 100));
+      const goalPct = Math.min(100 - fixedPct - debtPct, Math.round((monthlyGoal / income) * 100));
+
+      document.getElementById('diag-free-cash').textContent = fmtCurrency(freeCash);
+      document.getElementById('diag-burden').textContent = `${burden}%`;
+      document.getElementById('bar-fixed-pct').textContent = `${fixedPct}%`;
+      document.getElementById('bar-debt-pct').textContent = `${debtPct}%`;
+      document.getElementById('bar-goal-pct').textContent = `${goalPct}%`;
+
+      document.getElementById('bar-fixed').style.width = `${fixedPct}%`;
+      document.getElementById('bar-debt').style.width = `${debtPct}%`;
+      document.getElementById('bar-goal').style.width = `${goalPct}%`;
+
+      const badge = document.getElementById('diag-status-badge');
+      const summary = document.getElementById('diag-summary-text');
+      if (freeCash < 0) {
+        badge.textContent = 'Risco de aperto';
+        badge.className = 'rounded-full border border-rose-400/50 bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-200';
+        summary.textContent = 'Prioridade: cortar gastos variáveis e renegociar o cartão antes de subir a meta semanal.';
+      } else if (burden >= 65) {
+        badge.textContent = 'Atenção alta';
+        badge.className = 'rounded-full border border-amber-400/50 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200';
+        summary.textContent = 'Você tem margem curta. Mantenha o aporte semanal baixo e constante na sua caixinha.';
+      } else {
+        badge.textContent = 'Sobra livre';
+        badge.className = 'rounded-full border border-emeraldMain/50 bg-black/40 px-2.5 py-0.5 text-[11px] font-bold text-emeraldBright';
+        summary.textContent = 'Bom fôlego mensal. Direcione a sobra para quitar juros altos e acelerar sua reserva.';
+      }
+
+      renderPayoffPlan();
+
+      const actionsBox = document.getElementById('weekly-actions-list');
+      const doneCount = state.actionsDone.filter(id => state.weeklyActions.some(a => a.id === id)).length;
+      document.getElementById('weekly-actions-progress').textContent = `${doneCount}/${state.weeklyActions.length}`;
+      actionsBox.innerHTML = state.weeklyActions.map(a => {
+        const done = state.actionsDone.includes(a.id);
+        return `
+          <div class="flex min-w-0 items-center gap-2 rounded-xl border p-3 transition ${done ? 'border-emeraldMain/45 bg-emeraldMain/10' : 'border-[#212E27] bg-[#0D1310]'}">
+            <button type="button" onclick="toggleAction('${a.id}')" class="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs font-extrabold ${done ? 'border-emeraldMain bg-emeraldMain text-[#06120B]' : 'border-[#33463B] text-transparent'}">✓</span>
+              <span class="text-xs leading-snug ${done ? 'text-slate-300 line-through' : 'text-slate-100'}">${a.label}</span>
+            </button>
+            ${state.weeklyActions.length > 1 ? `<button type="button" onclick="removeAction('${a.id}')" aria-label="Remover ação" class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-500 hover:text-rose-300">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCustomAction(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-action-input');
+      const label = input.value.trim();
+      if (!label) return;
+      state.weeklyActions.push({ id: `act_${Date.now()}`, label });
+      input.value = '';
+      saveState();
+      renderHome();
+      showToast('Ação adicionada à sua semana.');
+    }
+
+    function removeAction(id) {
+      state.weeklyActions = state.weeklyActions.filter(a => a.id !== id);
+      state.actionsDone = state.actionsDone.filter(doneId => doneId !== id);
+      saveState();
+      renderHome();
+    }
+
+    function toggleAction(id) {
+      const i = state.actionsDone.indexOf(id);
+      if (i === -1) {
+        state.actionsDone.push(id);
+        state.xp += 30;
+        showToast('Ação concluída (+30 XP).');
+      } else {
+        state.actionsDone.splice(i, 1);
+      }
+      saveState();
+      renderHeader();
+      renderHome();
+    }
+
+    function buildWhatsAppSummary() {
+      const { months, monthlyNeeded, weeklyNeeded, freeCash } = computePayoffMetrics();
+      const nomeLinha = state.nickname ? ` (${state.nickname})` : '';
+      return [
+        `*CofreClaro${nomeLinha} — Meu Diagnóstico*`,
+        `• Foco: ${state.focus} | Tom: ${state.tone}`,
+        `• Renda: ${fmtCurrency(state.income)} | Fixos: ${fmtCurrency(state.fixedExpenses)}`,
+        `• Dívidas/cartão: ${fmtCurrency(state.debtTotal)}`,
+        `• Plano Quitação (${months}m): ${fmtCurrency(monthlyNeeded)}/mês (${fmtCurrency(weeklyNeeded)}/sem)`,
+        `• Meta semanal: ${fmtCurrency(state.weeklyGoal)} (Guardado: ${fmtCurrency(state.totalSaved)})`,
+        `• Sobra estimada: ${fmtCurrency(freeCash)}`,
+        `• Ofensiva: ⚡ ${state.streak} | ${state.xp} XP`
+      ].join('\n');
+    }
+
+    function copyWhatsAppSummary() {
+      const text = buildWhatsAppSummary();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Resumo copiado para colar no WhatsApp.');
+      } catch {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+    }
+
+    function resetAllData() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      setAccentTheme(state.accentTheme);
+      renderPreferencesUI();
+      document.getElementById('sim-slider').value = state.weeklySim;
+      document.getElementById('sim-cdi-toggle').checked = state.simulateCDI;
+      setDebtMethod(state.debtMethod);
+      renderHeader();
+      renderHome();
+      renderIAHeader();
+      updateSimulator();
+      renderChallenges();
+      renderChat();
+      showToast('Dados resetados para o padrão.');
+    }
+
+    function calcProjection(weekly, weeks, useCDI) {
+      const principal = weekly * weeks;
+      if (!useCDI) return { total: principal, gain: 0 };
+      const weeklyRate = Math.pow(1 + 0.105, 1 / 52) - 1;
+      const total = weekly * ((Math.pow(1 + weeklyRate, weeks) - 1) / weeklyRate);
+      return { total, gain: Math.max(0, total - principal) };
+    }
+
+    function setSimPreset(val) {
+      document.getElementById('sim-slider').value = val;
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const weekly = Number(document.getElementById('sim-slider').value) || 5;
+      const useCDI = document.getElementById('sim-cdi-toggle').checked;
+
+      state.weeklySim = weekly;
+      state.simulateCDI = useCDI;
+      saveState();
+
+      document.getElementById('sim-weekly-display').textContent = fmtIntegerCurrency(weekly);
+
+      document.querySelectorAll('.sim-preset').forEach(btn => {
+        const active = Number(btn.dataset.preset) === weekly;
+        btn.className = active
+          ? 'sim-preset rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2.5 text-xs font-bold text-emeraldBright transition active:scale-95'
+          : 'sim-preset rounded-xl border border-[#24312A] bg-[#161E1A] py-2.5 text-xs font-bold text-slate-200 transition active:scale-95';
+      });
+
+      const p1m = calcProjection(weekly, 4, useCDI);
+      const p6m = calcProjection(weekly, 26, useCDI);
+      const p1y = calcProjection(weekly, 52, useCDI);
+
+      document.getElementById('proj-1m').textContent = fmtCurrency(p1m.total);
+      document.getElementById('gain-1m').textContent = `+${fmtCurrency(p1m.gain)}`;
+
+      document.getElementById('proj-6m').textContent = fmtCurrency(p6m.total);
+      document.getElementById('gain-6m').textContent = `+${fmtCurrency(p6m.gain)}`;
+
+      document.getElementById('proj-1y').textContent = fmtCurrency(p1y.total);
+      document.getElementById('gain-1y').textContent = `+${fmtCurrency(p1y.gain)}`;
+    }
+
+    function useAsMonthlyGoal() {
+      const weekly = Number(document.getElementById('sim-slider').value) || 5;
+      state.weeklyGoal = weekly;
+      state.monthlyGoal = weekly * 4;
+      saveState();
+      renderHome();
+      renderIAHeader();
+      switchTab('inicio');
+      showToast(`Meta sincronizada: ${fmtCurrency(state.weeklyGoal)}/semana.`);
+    }
+
+    function renderHeader() {
+      const level = Math.floor(state.xp / 250) + 1;
+      document.getElementById('hdr-brand-title').textContent = state.nickname ? `CofreClaro • ${state.nickname}` : 'CofreClaro';
+      document.getElementById('hdr-subtitle').textContent = state.focus ? `Foco: ${state.focus}` : 'O seu dinheiro na sua conta';
+      document.getElementById('hdr-streak').textContent = state.streak;
+      document.getElementById('hdr-level').textContent = level;
+    }
+
+    function selectBank(btn, bank) {
+      selectedBank = bank;
+      document.querySelectorAll('.bank-btn').forEach(b => {
+        b.className = 'bank-btn rounded-xl border border-[#24312A] bg-[#161E1A] py-2 text-xs font-semibold text-slate-300';
+      });
+      btn.className = 'bank-btn rounded-xl border border-emeraldMain/60 bg-emeraldMain/15 py-2 text-xs font-bold text-emeraldBright';
+    }
+
+    function submitCheckin() {
+      const input = document.getElementById('checkin-amount');
+      const noteInput = document.getElementById('checkin-note');
+      const amount = parseFloat(input.value);
+      if (!amount || amount <= 0) {
+        showToast('Digite um valor válido para o check-in.');
+        return;
+      }
+
+      const date = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      const note = noteInput.value.trim() || 'Aporte semanal na caixinha';
+      state.checkins.unshift({ id: Date.now(), bank: selectedBank, amount, note, date });
+      state.totalSaved += amount;
+      state.streak += 1;
+      state.xp += 100;
+      saveState();
+
+      input.value = '';
+      noteInput.value = '';
+      renderHeader();
+      renderHome();
+      renderChallenges();
+      showToast(`Check-in salvo: +${fmtCurrency(amount)} (+100 XP).`);
+    }
+
+    function renderChallenges() {
+      document.getElementById('challenges-xp-label').textContent = `${state.xp} XP`;
+
+      const list = document.getElementById('checkin-history');
+      if (!state.checkins.length) {
+        list.innerHTML = '<p class="rounded-xl border border-dashed border-[#233029] py-4 text-center text-xs text-slate-500">Nenhum check-in ainda. Registre seu primeiro aporte.</p>';
+      } else {
+        list.innerHTML = state.checkins.slice(0, 6).map(item => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-[#1E2B24] bg-[#0D1310] px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white">${item.bank} <span class="font-normal text-slate-400">• ${item.date}</span></p>
+              <p class="truncate text-[11px] text-slate-400">${item.note}</p>
+            </div>
+            <span class="shrink-0 text-xs font-extrabold text-emeraldBright">+${fmtCurrency(item.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      const bContainer = document.getElementById('badges-list');
+      bContainer.innerHTML = BADGES.map(b => {
+        const unlocked = b.check(state);
+        return `
+          <div class="rounded-2xl border p-3.5 ${unlocked ? 'border-emeraldMain/45 bg-emeraldMain/10' : 'border-[#202B25] bg-[#0E1411] opacity-60'}">
+            <p class="text-xs font-bold text-white">${b.name}</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">${b.req}</p>
+            <p class="mt-2 text-[10px] font-bold uppercase tracking-wider ${unlocked ? 'text-emeraldBright' : 'text-slate-500'}">${unlocked ? b.reward : 'Bloqueada'}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPerksModal() {
+      const m = document.getElementById('perks-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePerksModal() {
+      const m = document.getElementById('perks-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function redeemPerk(id, cost, toastMsg) {
+      if (state.xp < cost) {
+        showToast(`Você precisa de ${cost} XP para este resgate.`);
+        return;
+      }
+      state.xp -= cost;
+      if (!state.redeemedPerks.includes(id)) state.redeemedPerks.push(id);
+      saveState();
+      renderHeader();
+      renderChallenges();
+      closePerksModal();
+
+      if (id === 'plano_ia') {
+        state.chat.push({ role: 'ai', text: 'Bônus ativado: 1) Peça desconto à vista/parcelamento sem juros; 2) Trave o limite do cartão; 3) Aloque sua sobra na dívida de maior taxa.' });
+        renderChat();
+        switchTab('ia');
+      } else if (id === 'diag_fatura') {
+        copyWhatsAppSummary();
+      } else if (id === 'guia_reneg') {
+        setDebtMethod('avalanche');
+        state.chat.push({ role: 'ai', text: 'Script de negociação: "Quero quitar/renegociar este saldo hoje com redução de juros e parcela que cabe na minha renda. Qual o menor valor final à vista?"' });
+        renderChat();
+        switchTab('ia');
+      }
+      showToast(toastMsg);
+    }
+
+    function renderIAHeader() {
+      const sub = document.getElementById('ia-context-subtitle');
+      const banner = document.getElementById('ia-profile-banner');
+      if (sub) {
+        sub.textContent = `Renda ${fmtIntegerCurrency(state.income)} • Dívidas ${fmtIntegerCurrency(state.debtTotal)} • Meta ${fmtIntegerCurrency(state.weeklyGoal)}/sem`;
+      }
+      if (banner) {
+        const who = state.nickname ? `Para ${state.nickname}` : 'Perfil padrão';
+        banner.innerHTML = `
+          <span class="rounded-full border border-emeraldMain/35 bg-emeraldMain/10 px-2.5 py-0.5 text-emeraldBright">${who}</span>
+          <span class="rounded-full border border-[#26352D] bg-[#161E1A] px-2.5 py-0.5 text-slate-200">Foco: ${state.focus}</span>
+          <span class="rounded-full border border-[#26352D] bg-[#161E1A] px-2.5 py-0.5 text-slate-300">Tom: ${state.tone}</span>
+        `;
+      }
+    }
+
+    function setDebtMethod(method) {
+      state.debtMethod = method;
+      saveState();
+      document.getElementById('btn-avalanche').className = method === 'avalanche'
+        ? 'rounded-lg bg-emeraldMain px-2.5 py-1 text-[#06120B]'
+        : 'rounded-lg px-2.5 py-1 text-slate-300';
+      document.getElementById('btn-snowball').className = method === 'snowball'
+        ? 'rounded-lg bg-emeraldMain px-2.5 py-1 text-[#06120B]'
+        : 'rounded-lg px-2.5 py-1 text-slate-300';
+      renderDebtStrategy();
+    }
+
+    function renderDebtStrategy() {
+      const sorted = [...DEBTS_SAMPLE].sort((a, b) =>
+        state.debtMethod === 'avalanche' ? b.rate - a.rate : a.balance - b.balance
+      );
+      const list = document.getElementById('debt-strategy-list');
+      list.innerHTML = sorted.map((d, idx) => `
+        <div class="flex items-center justify-between rounded-xl border ${idx === 0 ? 'border-emeraldMain/45 bg-emeraldMain/10' : 'border-[#202B25] bg-[#0D1310]'} px-3 py-2 text-xs">
+          <span class="font-bold text-white">${idx + 1}º ${d.name}</span>
+          <span class="text-slate-300">${fmtIntegerCurrency(d.balance)} • <strong class="${idx === 0 ? 'text-emeraldBright' : 'text-amber-300'}">${d.rate}% a.m.</strong></span>
+        </div>
+      `).join('');
+
+      document.getElementById('debt-strategy-tip').textContent = state.debtMethod === 'avalanche'
+        ? 'Avalanche economiza mais juros atacando primeiro a maior taxa.'
+        : 'Bola de Neve libera fôlego rápido quitando primeiro o menor saldo.';
+    }
+
+    function formatByTone(prefix, body, action) {
+      const who = state.nickname ? `${state.nickname}, ` : '';
+      if (state.tone === 'Curto no WhatsApp') return `${who}${body} 👉 ${action}`;
+      if (state.tone === 'Acolhedor e calmo') return `Respira, ${who}${prefix} ${body} No seu ritmo, o próximo passo é: ${action}`;
+      return `${who}${body} Ação imediata: ${action}`;
+    }
+
+    function generateAIReply(prompt) {
+      const q = prompt.toLowerCase();
+      const { months, monthlyNeeded, weeklyNeeded, freeCash } = computePayoffMetrics();
+      const focusTip = state.focus === 'Reserva de emergência'
+        ? 'proteger sua caixinha antes de ampliar gastos'
+        : state.focus === 'Renda extra'
+          ? 'direcionar 100% de freelas/vendas extras para abater o saldo'
+          : state.focus === 'Controle de gastos'
+            ? 'travar o teto de delivery e compras por impulso'
+            : `usar o método ${state.debtMethod === 'avalanche' ? 'Avalanche (maior juros)' : 'Bola de Neve (menor saldo)'}`;
+
+      if (q.includes('dívida') || q.includes('divida') || q.includes('anti-dívida') || q.includes('quitar')) {
+        return formatByTone('você não está sozinho nessa.', `Para quitar ${fmtCurrency(state.debtTotal)} em ${months} meses, o plano pede ${fmtCurrency(monthlyNeeded)}/mês (${fmtCurrency(weeklyNeeded)}/sem), priorizando ${focusTip}.`, 'negocie desconto antes de aplicar em CDI.');
+      }
+      if (q.includes('invisíve') || q.includes('cortar')) {
+        return formatByTone('pequenos ajustes somam rápido.', `Com renda de ${fmtCurrency(state.income)} e fixos de ${fmtCurrency(state.fixedExpenses)}, revise assinaturas e taxas antes de cortar o essencial.`, 'corte 1 gasto variável hoje e marque na Ação da Semana.');
+      }
+      if (q.includes('salário') || q.includes('salario') || q.includes('curto')) {
+        return formatByTone('dá para organizar com clareza.', `Sua sobra estimada é ${fmtCurrency(freeCash)}.`, `separe ${fmtCurrency(state.weeklyGoal)} no dia do pagamento para ${focusTip}.`);
+      }
+      if (q.includes('script') || q.includes('negociar') || q.includes('cartão') || q.includes('cartao')) {
+        return formatByTone('você pode pedir condições melhores.', 'Diga: "Quero regularizar este saldo hoje com redução de juros e parcela fixa que cabe na minha renda."', 'anote o desconto oferecido e compare com sua sobra.');
+      }
+      return formatByTone('estou acompanhando seu plano.', `Você já tem ${fmtCurrency(state.totalSaved)} declarados e foco em ${state.focus}.`, `mantenha ${fmtCurrency(state.weeklyGoal)}/semana e converse comigo sempre que bater dúvida.`);
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.chat.push({ role: 'user', text });
+      state.chat.push({ role: 'ai', text: generateAIReply(text) });
+      input.value = '';
+      saveState();
+      renderChat();
+    }
+
+    function clearChat() {
+      state.chat = [DEFAULT_STATE.chat[0]];
+      saveState();
+      renderChat();
+      showToast('Conversa limpa.');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = state.chat.map(m => m.role === 'user'
+        ? `<div class="ml-auto max-w-[82%] rounded-2xl rounded-br-sm bg-emeraldMain px-3.5 py-2.5 text-xs font-bold text-[#06120B]">${m.text}</div>`
+        : `<div class="mr-auto max-w-[88%] rounded-2xl rounded-bl-sm border border-[#223028] bg-[#161E1A] px-3.5 py-2.5 text-xs leading-relaxed text-slate-200">${m.text}</div>`
+      ).join('');
+      scrollChatBottom();
+    }
+
+    function scrollChatBottom() {
+      const box = document.getElementById('chat-messages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setAccentTheme(state.accentTheme || 'emerald');
+      renderPreferencesUI();
+      document.getElementById('sim-slider').value = state.weeklySim;
+      document.getElementById('sim-cdi-toggle').checked = state.simulateCDI;
+      setDebtMethod(state.debtMethod || 'avalanche');
+      renderHeader();
+      renderHome();
+      renderIAHeader();
+      updateSimulator();
+      renderChallenges();
+      renderChat();
+    });
+  </script>
+</body>
+</html>
